@@ -1,7 +1,7 @@
 // ===== المستوى العلمي والسلوكي (يعمل مع script.js بدون تعديله) =====
-// المستوى العلمي = اختبار 1 + اختبار 2 + المذكرة + المهمة 1 + المهمة 2 (من 65)
+// المستوى العلمي = اختبار 1 + اختبار 2 + المذكرة + الورك بوك + المهمة 1 + المهمة 2 (من 75)
 // المستوى السلوكي = المشاركة + السلوك (من 20)
-const LV_ACAD = { cols: [8, 9, 5, 6, 7], max: 65, icon: "🎓", title: "المستوى العلمي" };
+const LV_ACAD = { cols: [9, 10, 5, 6, 7, 8], max: 75, icon: "🎓", title: "المستوى العلمي" };
 const LV_BEH = { cols: [3, 4], max: 20, icon: "🤝", title: "المستوى السلوكي" };
 const QUALITY_COL = 2, QUALITY_MAX = 15;
 
@@ -77,7 +77,7 @@ function certHTML(name, score) {
     <h3 class="cs1">شهادة شكر وتقدير</h3>
     <p class="cs2">تتقدم ${esc(SCHOOL_NAME)} بالشكر والتهنئة للطالب</p>
     <div class="cn">${esc(name)}</div>
-    <p class="cm">على مشاركته الفاعلة وتفاعله المميز في زيارة الجودة،<br>وحصوله على <strong>${esc(fmt(score))}</strong> من ${QUALITY_MAX} درجة.<br>بارك الله في جهده ووفقه لمزيد من التميز 🌟</p>
+    <p class="cm">على مشاركته الفاعلة وتفاعله المميز في زيارة الجودة،<br>وحصوله على <strong>${esc(fmt(score))}</strong> من ${QUALITY_MAX} درجة إضافية.<br>بارك الله في جهده ووفقه لمزيد من التميز 🌟</p>
     <div class="sig"><div>🏫 إدارة المدرسة</div><div>مدير المدرسة<small>${esc(PRINCIPAL)}</small></div></div>
   </div>`;
 }
@@ -103,8 +103,8 @@ function qualityCard(r) {
     return `<div class="qs ok" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#93c5fd;color:#1e3a8a"><div class="qsi">🌱</div><div><b>لم تُسجَّل لك مشاركة في زيارة الجودة هذه المرة</b>
       <p>نتطلع لمشاركتك وتفاعلك في الزيارات القادمة، فكل مشاركة تصنع فرقًا وتضيف لك درجات.</p></div></div>`;
   }
-  const total = FIELDS.reduce((s, f) => s + (/\d/.test(clean(r[f.col])) ? (num(r[f.col]) || 0) : 0), 0);
-  const after = Math.min(TOTAL_MAX, total + QUALITY_MAX);
+  const total = FIELDS.filter(f => !f.special).reduce((s, f) => s + (/\d/.test(clean(r[f.col])) ? (num(r[f.col]) || 0) : 0), 0);
+  const after = total + QUALITY_MAX;
   return `<div class="qs no"><div class="qsi bounce">⭐</div><div><b>لا تفوّت درجات زيارة الجودة!</b>
     <p>شارك وتفاعل لتحصل على <strong>${QUALITY_MAX} درجة إضافية</strong>. مجموعك الآن ${esc(fmt(total))} من ${TOTAL_MAX}، ويصبح <strong>${esc(fmt(after))}</strong> بعد المشاركة والتفاعل.</p>
     <span class="qbadge">+${QUALITY_MAX} درجة</span></div></div>`;
@@ -171,3 +171,18 @@ try {
   if (!sessionStorage.getItem("celebrated")) { confettiRain(8000); sessionStorage.setItem("celebrated", "1"); }
 } catch (e) { confettiRain(8000); }
 loadHonor();
+
+// ===== العيد الوطني لمملكة البحرين (16 ديسمبر) =====
+function nationalDay() {
+  const el = document.getElementById("nd");
+  if (!el) return;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const target = new Date(now.getFullYear(), 11, 16);
+  const days = Math.round((target - today) / 86400000);
+  if (days > 0) el.textContent = `🎆 باقٍ ${days} ${days === 1 ? "يوم" : days === 2 ? "يومان" : days <= 10 ? "أيام" : "يومًا"} على العيد الوطني المجيد • 16 ديسمبر`;
+  else if (days === 0) el.textContent = "🎉 اليوم العيد الوطني المجيد، كل عام والبحرين بخير 🇧🇭";
+  else if (days >= -1) el.textContent = "🇧🇭 كل عام والبحرين بخير، وعيد جلوس سعيد";
+  else el.textContent = "🇧🇭 مملكة البحرين • العيد الوطني المجيد 16 ديسمبر";
+}
+nationalDay();
